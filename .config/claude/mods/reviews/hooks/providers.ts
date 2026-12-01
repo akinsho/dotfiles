@@ -128,3 +128,12 @@ export function approvedLatest(text: string, user: string): boolean {
     approval => approval.type === 'USER' && approval.id === user,
   )
 }
+
+// get-cr-info's status is the latest revision's, so `merged` is what says the
+// CR landed. A status it can't read leaves the CR listed.
+export function isClosed(text: string): boolean {
+  const parsed = JSON.parse(text) as { content?: { data?: { status?: string; merged?: boolean } } }
+  const data = parsed.content?.data
+
+  return data?.merged === true || /SHIPPED|MERGED|CANCEL|CLOSED|DISCARD|ABANDON/i.test(data?.status ?? '')
+}

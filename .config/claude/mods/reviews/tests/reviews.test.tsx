@@ -236,6 +236,50 @@ test('a review approved on an earlier revision still waits on you', { options: {
   expect(seen.statuses.at(-1)).toBe('1 waiting on you · 1 yours')
 })
 
+function crInfo(status: string, merged: boolean) {
+  return (tool: string) =>
+    tool === 'CodeReviewReadActions'
+      ? JSON.stringify({ content: { status: 'success', data: { id: { cr: 'CR-319168028', revision: 2 }, status, merged } } })
+      : MCP_TEXT
+}
+
+test('a merged review no longer waits on you, even when the dashboard lists it as open', { options: { provider: 'crux', user: 'akinzo' } }, async ($, on) => {
+  const clock = mock.clock(on)
+  mock.env(on, {})
+  mock.store(on)
+  const seen = crux(on, crInfo('OPEN', true))
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await clock.settle()
+
+  expect(seen.statuses.at(-1)).toBe('1 yours')
+  expect(seen.toasts).toEqual([])
+})
+
+test('a closed review no longer waits on you', { options: { provider: 'crux', user: 'akinzo' } }, async ($, on) => {
+  const clock = mock.clock(on)
+  mock.env(on, {})
+  mock.store(on)
+  const seen = crux(on, crInfo('CANCELED', false))
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await clock.settle()
+
+  expect(seen.statuses.at(-1)).toBe('1 yours')
+})
+
+test('an open review still waits on you', { options: { provider: 'crux', user: 'akinzo' } }, async ($, on) => {
+  const clock = mock.clock(on)
+  mock.env(on, {})
+  mock.store(on)
+  const seen = crux(on, crInfo('OPEN', false))
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await clock.settle()
+
+  expect(seen.statuses.at(-1)).toBe('1 waiting on you · 1 yours')
+})
+
 const TYPED = { text: 'hi', wait: false, origin: { kind: 'composer' } } as const
 
 function counting(on: On, isError = false) {
@@ -247,8 +291,8 @@ function counting(on: On, isError = false) {
   on('ui.close', () => ({ value: undefined }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('prompt.submit', (_, e) => ({ text: e.text }))
-  on('mcp.call', () => {
-    calls.count += 1
+  on('mcp.call', (_, e) => {
+    if (e.tool === 'ReadInternalWebsites') calls.count += 1
     const text = isError ? 'HTTP error! status: 401' : MCP_TEXT
     return { value: { content: [{ type: 'text', text }], isError } }
   })

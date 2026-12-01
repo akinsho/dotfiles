@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Review } from '../types'
-import { approvedLatest, cruxPages, GITHUB_QUERY, parseCruxTable, parseGithub } from './providers'
+import { approvedLatest, cruxPages, GITHUB_QUERY, isClosed, parseCruxTable, parseGithub } from './providers'
 import type { Lists } from './providers'
 
 const PANE = 'reviews'
@@ -70,12 +70,36 @@ async function fetchCrux($: EngineInterface, user: string): Promise<Lists> {
   if (result.isError) throw new Error(text.slice(0, 200) || 'builder-mcp failed')
   const [mine = '', waiting = ''] = cruxPages(text)
   const pending = await Promise.all(
-    parseCruxTable(waiting).map(async review =>
-      review.approvedBy.includes(user) && (await isApproved($, review.id, user)) ? undefined : review,
-    ),
+    parseCruxTable(waiting).map(async review => {
+      if (await isCrClosed($, review.id)) return undefined
+      if (review.approvedBy.includes(user) && (await isApproved($, review.id, user))) return undefined
+
+      return review
+    }),
   )
 
   return { mine: parseCruxTable(mine), waiting: pending.filter(review => review !== undefined) }
+}
+
+function mcpText(result: { content: readonly { type: string }[] }): string {
+  return result.content
+    .map(block => ('text' in block && typeof block.text === 'string' ? block.text : ''))
+    .join('')
+}
+
+// The dashboard can list a CR as open after it has merged or been closed, as
+// its status there is one revision's. A CR whose state can't be read stays.
+async function isCrClosed($: EngineInterface, cr: string): Promise<boolean> {
+  const result = await $.mcp
+    .call('builder-mcp', 'CodeReviewReadActions', { action: 'get-cr-info', cr })
+    .catch(() => undefined)
+  if (!result || result.isError) return false
+
+  try {
+    return isClosed(mcpText(result))
+  } catch {
+    return false
+  }
 }
 
 // The dashboard's approvers are checked against the latest revision, so a CR
