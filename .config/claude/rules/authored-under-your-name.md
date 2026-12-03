@@ -37,6 +37,16 @@ You MUST NOT pad this kind of text with:
 - Tooling, commands, or the sequence of attempts behind the finding
 - Counts and measurements that change nothing for the reader
 
+Short by default. A description is a few lines on what changed and why, plus the template's own
+sections; a reviewer cannot retain more, and a long one reads as generated. Add detail only where a
+template asks for it or a reviewer asked a question. Write it for the revision being uploaded: no
+reasoning about approaches that were never in the change, and no history between revisions.
+
+Screenshots and videos are the exception to keeping it short: they show the change works, which
+earns the reviewer's trust faster than prose. Embed them in the description, each on its own line
+with a one-line caption, whenever the change has something to see. Saying they are attached is not
+enough.
+
 Keep the detail that a reviewer needs in order to judge the change. Cut the rest. If depth
 genuinely helps, offer it and let them ask — a reviewer can always ask a question, and the
 investigation can go in a reply where it does not weigh down the summary.
@@ -45,6 +55,7 @@ investigation can go in a reply where it does not weigh down the summary.
 |---|---|
 | `Four new tests, two of which fail without this change, one per guard: the one that re-renders with a fresh callback mid-animation fails with "Received number of calls: 2", and…` | `Four new tests cover both guards.` |
 | `blur = useCallback(…, [inputTextMetadata]) → onSubmit → animationCallback → effect re-runs → …` | `Pressing the button blurs the input, which changes the callback the animation holds.` |
+| A bullet per file, each explaining its mechanism, and a paragraph on why `@property` isn't used | `#a-page fills the window while the bar is off screen, and its edge follows the bar's published timing.` |
 
 ## Why
 
