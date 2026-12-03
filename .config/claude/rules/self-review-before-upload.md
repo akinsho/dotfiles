@@ -21,12 +21,18 @@ something the tests no longer exercise.
 - **Check the claims behind your decisions.** List what each choice rests on —
   "the framework already handles this", "nothing else calls it" — including
   claims made earlier in the work, and confirm each in the code, source or docs.
-  Report any you could not confirm as unconfirmed.
+  Report any you could not confirm as unconfirmed. Copy identifiers such as
+  flag names, ticket and review numbers or metric names from the system that
+  owns them rather than retyping them, and look each one up there.
 - **Check each new test fails without the change.** Run it against the code
   before the change. A test that passes either way checks nothing.
 - **Run the tests, lint and type-check** for the area you touched. If something
   fails that also fails without your change, confirm that by checking the base,
   and say so.
+- **Run the real wiring.** When new code is found by the framework rather than
+  called directly — dependency-injection scanning, route or plugin registration,
+  config keys — start the service or run a test that loads the real wiring. A
+  unit test that builds the class by hand doesn't show the framework finds it.
 - **Size the change against real use, not the paths you traced.** When a change
   narrows, restricts or changes what something accepts or returns, search for
   everything that depends on it today, inside and outside the package, and check
@@ -36,6 +42,27 @@ something the tests no longer exercise.
   same code, alternate forms of the same input, defaults, missing values, the
   order it runs in relative to other checks. Base decisions on what the system
   has resolved rather than raw input, and test each case you find.
+- **Test both sides of every gate the change adds:** the case it applies to and
+  the nearest case it must leave alone, such as another platform, the control
+  group of an experiment or another page. A test plan for a change behind
+  feature flags runs each setting of every flag the path depends on.
+- **Check each new call to another system** — a flag lookup, a service,
+  storage. Work out what the user sees if it fails or times out, and make sure
+  it runs after any cheaper check that could skip it. Where it records an
+  experiment exposure or counts something, confirm it does so only for the
+  population it is meant to count.
+- **Show it working.** For a change to what people see, put before-and-after
+  screenshots or a short video in the description for each surface and state it
+  affects: open and closed, each page type, each platform.
+
+## Changes that span reviews
+
+When a change needs another review to land with it, declare the dependency in
+the review tool, say in the description which ships first and what breaks if
+the order flips, and link every other review the description mentions. Publish
+each revision the change was tested against before asking for review, and
+rebase onto anything that has merged into the same files since. A reviewer sees
+only what is published.
 
 ## Get a fresh read
 
@@ -66,6 +93,13 @@ reviewers — post on the review a few minutes after each upload, draft or not.
 After every upload, come back once they have run, read every comment they
 left, and deal with each per [[follow-local-conventions]]: fix the ones that
 hold, and say why when one does not.
+
+A comment fixed in the next revision needs no reply. Every other comment,
+automated or human, gets one in its thread: why it doesn't hold, the answer to
+its question, or where the fix will land if not here. A finding repeated on a
+later revision needs the same answer again. A question asked more than once
+belongs in the description. Draft the replies for approval per
+[[authored-under-your-name]].
 
 Don't wait in the foreground or end the work at the upload. Schedule the check
 so it happens without the user asking, and tell them what the automated

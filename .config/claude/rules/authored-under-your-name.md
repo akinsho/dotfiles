@@ -27,6 +27,9 @@ drafted in the reply for approval, wherever the work happens.
 The reader wants what changed, why it matters to them, and what they need to do. They are not
 reading an account of how the conclusion was reached.
 
+After each new revision, read the description against the diff and update anything the revision
+changed. A description that names removed code is trusted and then misleads.
+
 You MUST NOT pad this kind of text with:
 
 - Dependency chains, call stacks, or line-by-line mechanism walkthroughs

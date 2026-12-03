@@ -23,6 +23,11 @@ package and team do things, and do it their way.
   and treat it as a reason to use the other.
 - **The team's docs.** Best-practice pages linked from the package or from the
   team's wiki and chat channels.
+- **The team's review checklist.** Some teams require items in every review,
+  such as integration test results, a runbook entry, or confirmation that their
+  on-call can turn a flag off. Read the checklist or the automated reviewer's
+  rules, and either cover each item or say in the description why it doesn't
+  apply.
 - **History.** `git log` on the destination branch shows how commit subjects,
   scopes and trailers are written, and whether changes land as one commit.
 
